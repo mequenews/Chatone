@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<title>CHATONE ULTRA</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  background: #0a0f1c;
+  color: white;
+}
+
+/* LOGIN */
+#login {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  justify-content: center;
+  align-items: center;
+}
+
+#login input {
+  padding: 12px;
+  margin: 5px;
+  border-radius: 6px;
+  border: none;
+  width: 200px;
+}
+
+#login button {
+  padding: 12px;
+  background: #22c55e;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* APP */
+#app {
+  display: none;
+}
+
+header {
+  background: #111827;
+  padding: 12px;
+  text-align: center;
+  font-weight: bold;
+}
+
+#chat {
+  height: 72vh;
+  overflow-y: auto;
+  padding: 10px;
+}
+
+.msg {
+  padding: 10px;
+  margin: 10px;
+  border-radius: 10px;
+  max-width: 80%;
+}
+
+.user {
+  background: #2563eb;
+  margin-left: auto;
+}
+
+.bot {
+  background: #374151;
+}
+
+.input-area {
+  display: flex;
+  padding: 10px;
+  background: #111827;
+}
+
+input[type=text] {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  border-radius: 6px;
+}
+
+button {
+  margin-left: 8px;
+  padding: 12px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.send { background: #22c55e; color: white; }
+.voice { background: #f59e0b; }
+
+/* PROFILE */
+footer {
+  text-align: center;
+  padding: 8px;
+  font-size: 12px;
+  background: #0f172a;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+  <h2>🤖 CHATONE ULTRA</h2>
+  <p>Login para entrar</p>
+  <input id="user" placeholder="Nome de usuário">
+  <input id="pass" type="password" placeholder="Senha">
+  <button onclick="login()">Entrar</button>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+<header>CHATONE ULTRA 🤖 | Meque News</header>
+
+<div id="chat"></div>
+
+<div class="input-area">
+  <input id="input" type="text" placeholder="Escreve teu problema..." />
+  <button class="send" onclick="send()">Enviar</button>
+</div>
+
+<footer>
+Criado por <b>Meque News</b> | CHATONE ULTRA © 2026
+</footer>
+
+</div>
+
+<script>
+
+let currentUser = "";
+
+// LOGIN SIMPLES
+function login(){
+  let u = document.getElementById("user").value;
+  let p = document.getElementById("pass").value;
+
+  if(u && p){
+    currentUser = u;
+    document.getElementById("login").style.display = "none";
+    document.getElementById("app").style.display = "block";
+
+    loadChat();
+  }
+}
+
+// SALVAR POR USUÁRIO
+function saveChat(text, type){
+  let data = JSON.parse(localStorage.getItem(currentUser)) || [];
+  data.push({text, type});
+  localStorage.setItem(currentUser, JSON.stringify(data));
+}
+
+// CARREGAR CHAT
+function loadChat(){
+  let data = JSON.parse(localStorage.getItem(currentUser)) || [];
+  data.forEach(m => addMessage(m.text, m.type, false));
+}
+
+// MOSTRAR MENSAGEM
+function addMessage(text, type, save=true){
+  let div = document.createElement("div");
+  div.className = "msg " + type;
+  div.innerText = text;
+
+  document.getElementById("chat").appendChild(div);
+  document.getElementById("chat").scrollTop = 999999;
+
+  if(save) saveChat(text, type);
+}
+
+// 🧠 IA ULTRA (simulada, pronta para API real)
+function ai(msg){
+  msg = msg.toLowerCase();
+
+  if(msg.includes("amor")){
+    return "CHATONE: amor é respeito, confiança e tempo.";
+  }
+
+  if(msg.includes("dinheiro")){
+    return "CHATONE: aprende marketing digital ou programação e escala.";
+  }
+
+  if(msg.includes("negócio")){
+    return "CHATONE: valida a ideia e começa pequeno.";
+  }
+
+  return "CHATONE ULTRA está a processar... divide o problema e resolve passo a passo.";
+}
+
+// ENVIAR
+function send(){
+  let input = document.getElementById("input");
+  let text = input.value;
+  if(!text) return;
+
+  addMessage(text, "user");
+
+  setTimeout(() => {
+    let response = ai(text);
+    addMessage(response, "bot");
+  }, 600);
+
+  input.value = "";
+}
+
+/* ===========================
+   🔥 API REAL (OPENAI)
+=========================== */
+/*
+Aqui podes ligar o ChatGPT verdadeiro:
+
+fetch("https://api.openai.com/v1/chat/completions", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    "Authorization": "Bearer SUA_API_KEY"
+  },
+  body: JSON.stringify({
+    model: "gpt-4o-mini",
+    messages: [{role:"user", content: msg}]
+  
